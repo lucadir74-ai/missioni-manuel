@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le missioni di Manuel</title>
+<meta name="claude:search" content="Un salvadanaio digitale con più obiettivi di acquisto. Si segnano i soldi ricevuti, si crea un obiettivo scrivendo cosa si vuole comprare, si cercano le offerte del momento su negozi e siti dell'usato e l'obiettivo si aggiorna al prezzo più basso trovato. Un archivio tiene le cose comprate e quelle lasciate perdere. Stile app di gioco su blu notte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#070d1c);--card:light-dark(#ffffff,#111a30);--ink:light-dark(#0b1630,#e8eefc);--mut:light-dark(#4a5878,#9fb0d4);--line:light-dark(#d6e0f0,#24304d);--blue:#0a5fd6;--deep:#06183f;--acc:#00c2a8;--warn:#e8443a;--soft:light-dark(#e3fbf6,#0d2b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+
+header{background:radial-gradient(circle at 80% 0%,#1f6fff 0,transparent 55%),linear-gradient(160deg,#0a3ea8,#06183f 70%);color:#fff;padding:24px 0 32px}
+header .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(28px,6vw,44px);font-weight:800}
+header .hi{opacity:.85}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 0;padding-bottom:4px}
+.tabs button{flex:none;background:rgba(255,255,255,.12);color:#fff;border-radius:99px}
+.tabs button.on{background:#fff;color:#06183f}
+.tabs button.new{background:transparent;border:1px dashed rgba(255,255,255,.6)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.big div{background:rgba(255,255,255,.09);border-radius:16px;padding:14px}
+.big small{display:block;opacity:.8;font-size:14px}
+.big small span{display:block;font-size:13px;opacity:.9}
+.big b{display:block;font-size:clamp(24px,5vw,38px);font-weight:800;line-height:1.1}
+.bar{height:30px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00c2a8,#5ff3d9);border-radius:99px;transition:width .8s}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.msg{margin-top:12px;font-size:18px;font-weight:600}
+.msg.win{color:#5ff3d9}
+.nogoal{margin:18px 0 0;font-size:18px}
+
+main{padding:24px 0 40px;display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:24px;font-weight:800;margin-bottom:6px}
+.card p.sub{margin:0 0 14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--blue);color:#fff}
+.btn.alt{background:var(--acc);color:#04221d}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.x{background:transparent;color:var(--mut);min-height:36px;padding:0 10px;font-size:20px;line-height:1}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--deep);color:#fff;text-decoration:none;font-weight:600}
+.links.used a{background:#5a2aa0}
+.links a::after{content:"↗";margin-left:6px;opacity:.7}
+h3{font-size:17px;margin:14px 0 4px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin:14px 0 6px;border-radius:16px;background:linear-gradient(90deg,#0a5fd6,#1f6fff);color:#fff;text-decoration:none;font-size:24px;font-weight:800}
+.go::after{content:"↗";font-size:20px;opacity:.8}
+.site{display:inline-flex;align-items:center;border-radius:12px;background:var(--deep)}
+.site a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px 0 16px;color:#fff;text-decoration:none;font-weight:600}
+.site button{background:transparent;color:#fff;opacity:.6;min-height:44px;padding:0 12px;font-size:18px}
+ul.list .main a{font-weight:600}
+ul.list{list-style:none;padding:0;margin:14px 0 0}
+ul.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+ul.list .main{flex:1 1 160px}
+ul.list .main small{display:block;color:var(--mut);font-size:13px}
+ul.list .amt{font-weight:800;font-size:18px;white-space:nowrap}
+.plus{color:#0a9a6b}.minus{color:var(--warn)}
+li.best{background:var(--soft);border-radius:12px;padding-inline:10px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);margin-left:4px}
+.tag.g{background:var(--acc);color:#04221d}
+.tag.r{background:var(--warn);color:#fff}
+.empty{color:var(--mut);padding:10px 0}
+.pop{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:600;display:none}
+.pop.on{display:block}
+.tips{margin:0;padding-left:20px}
+.tips li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{min-height:90px}
+dialog{border:0;border-radius:18px;padding:22px;background:var(--card);color:var(--ink);width:min(440px,92vw)}
+dialog::backdrop{background:rgba(3,10,30,.6)}
+dialog h2{font-size:22px;margin-bottom:12px}
+dialog .form{grid-template-columns:minmax(0,1fr)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
+.hide{display:none!important}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.big .goal{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>Le missioni di Manuel</h1><span class="hi">Nel salvadanaio: <b id="tot">0 €</b></span></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Obiettivi"></div>
+    <div id="goalBox">
+      <div class="big">
+        <div><small>Hai messo da parte</small><b id="have">0 €</b></div>
+        <div><small>Ti mancano</small><b id="miss">–</b></div>
+        <div class="goal"><small>Obiettivo <em id="gname" style="font-style:normal;font-weight:600"></em>: la migliore offerta trovata<span id="goalwhere"></span></small><b id="goal">?</b></div>
+      </div>
+      <div class="bar"><i id="fill"></i><span id="pct"></span></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <p class="nogoal hide" id="noGoal">Nessun obiettivo in corso. Premi "+ Nuovo obiettivo" per iniziare una nuova missione!</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="grid2">
+    <div class="card">
+      <h2>Salvadanaio</h2>
+      <p class="sub">Segna ogni soldo che ricevi: Natale, compleanno, paghetta, nonni… Vale per tutti i tuoi obiettivi.</p>
+      <form id="fMoney" class="form">
+        <div><label for="mAmt">Quanto (€)</label><input id="mAmt" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+        <div><label for="mWho">Da chi / perché</label><input id="mWho" placeholder="es. Nonna, Natale" maxlength="60"></div>
+        <div><label for="mDate">Quando</label><input id="mDate" type="date"></div>
+        <div><label for="mType">Tipo</label><select id="mType"><option value="in">Entrata</option><option value="out">Ho speso</option></select></div>
+        <button class="btn" type="submit">+ Aggiungi</button>
+      </form>
+      <ul class="list" id="moneyList"></ul>
+    </div>
+
+    <div class="card" id="searchCard">
+      <h2>Cerca offerte</h2>
+      <p class="sub">Premi un pulsante: si apre la ricerca già pronta con i prezzi di adesso.</p>
+      <label for="term">Cosa cerco</label>
+      <input id="term" maxlength="60">
+      <a class="go" id="goBtn" href="#" target="_blank" rel="noopener">Cerca</a>
+      <p class="sub">Si apre Google Shopping con le offerte di tanti negozi.</p>
+      <details id="moreSites">
+        <summary>Altri siti (anche usato)</summary>
+        <div class="links" id="siteLinks"></div>
+        <h3>Aggiungi un sito</h3>
+        <p class="sub">Vai sul sito, cerca la parola <b>prova</b>, copia l'indirizzo della pagina dei risultati e incollalo qui.</p>
+        <form id="fSite" class="form">
+          <div><label for="sName">Nome</label><input id="sName" maxlength="30" placeholder="es. Trovaprezzi" required></div>
+          <div><label for="sUrl">Indirizzo</label><input id="sUrl" type="url" inputmode="url" placeholder="https://…prova…" required></div>
+          <button class="btn ghost" type="submit">+ Aggiungi sito</button>
+        </form>
+        <p class="sub" id="siteMsg" role="status"></p>
+      </details>
+      <h3>Hai trovato un'offerta? Segnala qui</h3>
+      <form id="fOffer" class="form">
+        <div style="grid-column:1/-1"><label for="oLink">Link dell'offerta (facoltativo)</label><input id="oLink" type="url" inputmode="url" placeholder="Tieni premuto qui e scegli Incolla"></div>
+        <div><label for="oPrice">Prezzo (€)</label><input id="oPrice" type="number" inputmode="decimal" step="0.01" min="1" required></div>
+        <div><label for="oShop">Dove</label><input id="oShop" placeholder="se vuoto, lo prendo dal link" maxlength="40"></div>
+        <div><label for="oKind">Com'è</label><select id="oKind"><option>Nuovo</option><option>Usato</option></select></div>
+        <div><label for="oNote">Note (modello…)</label><input id="oNote" maxlength="60" placeholder="facoltativo"></div>
+        <button class="btn alt" type="submit">Salva offerta</button>
+      </form>
+      <div class="pop" id="pop"></div>
+    </div>
+  </section>
+
+  <section class="card" id="offersCard">
+    <h2>Le offerte che hai trovato</h2>
+    <p class="sub">Tocca il nome del negozio per riaprire l'offerta. Se il prezzo cambia premi "Aggiorna", se l'offerta finisce toglila con ×. L'obiettivo è quella evidenziata: in automatico la più economica, oppure quella che scegli con "Scegli".</p>
+    <ul class="list" id="offerList"></ul>
+    <p class="sub" id="trend"></p>
+    <div class="row">
+      <button class="btn alt" id="bBuy" type="button">L'ho comprato!</button>
+      <button class="btn ghost" id="bDrop" type="button">Ci rinuncio</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Archivio</h2>
+    <p class="sub">Le missioni finite: cosa hai comprato e cosa hai lasciato perdere.</p>
+    <ul class="list" id="archList"></ul>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Se compri usato</h2>
+      <ul class="tips">
+        <li>Fatti sempre accompagnare da un adulto.</li>
+        <li>Meglio vedere l'oggetto di persona, in un posto pubblico, e provarlo.</li>
+        <li>Controlla che ci siano tutti gli accessori.</li>
+        <li>Mai mandare soldi in anticipo a chi non conosci.</li>
+        <li>Chiedi lo scontrino: se ha meno di 2 anni c'è ancora la garanzia.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Copia di sicurezza</h2>
+      <p class="sub">I dati restano salvati su questo telefono. Ogni tanto premi il pulsante e incolla il codice in una nota o in un messaggio a te stesso: se cambi telefono lo incolli qui sotto e ritrovi tutto.</p>
+      <button class="btn ghost" id="bCopy" type="button">Copia il mio codice</button>
+      <details>
+        <summary>Ripristina da un codice</summary>
+        <textarea id="restoreTxt" aria-label="Incolla qui il codice"></textarea>
+        <button class="btn ghost" id="bRestore" type="button">Ripristina</button>
+      </details>
+      <p class="sub" id="bkMsg" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer>Un regalo per Manuel · I prezzi li trovi tu con "Cerca offerte": cambiano ogni giorno!</footer>
+
+<dialog id="dNew">
+  <form id="fNew" class="form" method="dialog">
+    <h2>Nuova missione</h2>
+    <div><label for="nName">Cosa vuoi comprare?</label><input id="nName" maxlength="40" placeholder="es. Bici, Cuffie, Scarpe" required></div>
+    <div><label for="nTerm">Parole per la ricerca</label><input id="nTerm" maxlength="60" placeholder="es. bici mtb 26 pollici"></div>
+    <div class="row"><button class="btn" type="submit">Crea</button><button class="btn ghost" type="button" id="nCancel">Annulla</button></div>
+  </form>
+</dialog>
+
+<dialog id="dBuy">
+  <form id="fBuy" class="form" method="dialog">
+    <h2>Grande! Quanto l'hai pagato?</h2>
+    <div><label for="bPrice">Prezzo pagato (€)</label><input id="bPrice" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+    <p class="sub">Questa cifra verrà tolta dal salvadanaio e la missione andrà nell'archivio.</p>
+    <div class="row"><button class="btn alt" type="submit">Conferma</button><button class="btn ghost" type="button" id="bCancel">Annulla</button></div>
+  </form>
+</dialog>
+
+<dialog id="dUp">
+  <form id="fUp" class="form" method="dialog">
+    <h2>Nuovo prezzo</h2>
+    <p class="sub" id="upInfo"></p>
+    <div><label for="uPrice">Prezzo di oggi (€)</label><input id="uPrice" type="number" inputmode="decimal" step="0.01" min="1" required></div>
+    <div class="row"><button class="btn" type="submit">Aggiorna</button><button class="btn ghost" type="button" id="uCancel">Annulla</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const KEY='missioni-manuel-v2',OLD='missione-ps5-manuel-v1';
+const $=id=>document.getElementById(id);
+const eur=n=>(Math.round(n*100)/100).toLocaleString('it-IT',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const newGoal=(name,term)=>({id:uid(),name,term:term||name,status:'active',offers:[],pick:null,created:today()});
+
+let S=null;
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!S){
+  S={money:[],goals:[],cur:null};
+  let old=null;try{old=JSON.parse(localStorage.getItem(OLD)||'null')}catch(e){}
+  const g=newGoal('PS5','console PS5');
+  if(old){S.money=old.money||[];g.offers=(old.offers||[]).map(o=>({id:o.id,t:o.t,price:o.price,shop:o.shop,kind:o.kind==='Usata'?'Usato':'Nuovo',note:o.model||'',date:o.date}));g.pick=old.pick||null}
+  S.goals.push(g);S.cur=g.id;
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const q=encodeURIComponent;
+const DEF_SITES=[
+ ['Idealo','https://www.idealo.it/MainSearchProductCategory.html?q={q}'],
+ ['Amazon','https://www.amazon.it/s?k={q}&s=price-asc-rank'],
+ ['eBay','https://www.ebay.it/sch/i.html?_nkw={q}&_sop=15'],
+ ['Subito.it (usato)','https://www.subito.it/annunci-italia/vendita/usato/?q={q}'],
+ ['Vinted (usato)','https://www.vinted.it/catalog?search_text={q}'],
+ ['Volantini','https://www.google.com/search?q=offerta+volantino+{q}']
+].map(([name,url])=>({id:uid(),name,url}));
+if(!Array.isArray(S.sites))S.sites=DEF_SITES;
+const fill=(tpl,t)=>tpl.includes('{q}')?tpl.split('{q}').join(q(t)):tpl;
+const safe=u=>/^https?:\/\//i.test(u)?u:'';
+const shopFrom=u=>{try{const h=new URL(u).hostname.replace(/^(www|m)\./,'');if(/google|share\.google/.test(h))return 'Google Shopping';const n=h.split('.')[0];return n.charAt(0).toUpperCase()+n.slice(1)}catch(e){return ''}};
+
+const active=()=>S.goals.filter(g=>g.status==='active');
+const cur=()=>{const a=active();return a.find(g=>g.id===S.cur)||a[0]||null};
+const cheapest=g=>g.offers.reduce((b,o)=>!b||o.price<b.price?o:b,null);
+const goalOffer=g=>g.offers.find(o=>o.id===g.pick)||cheapest(g);
+const total=()=>S.money.reduce((t,m)=>t+(m.type==='out'?-m.amt:m.amt),0);
+
+function render(){
+  const have=total(),G=cur();
+  if(G)S.cur=G.id;
+  $('tot').textContent=eur(have);
+  $('tabs').innerHTML=active().map(g=>`<button role="tab" aria-selected="${g===G}" class="${g===G?'on':''}" data-tab="${g.id}">${esc(g.name)}</button>`).join('')+'<button class="new" id="bNew" type="button">+ Nuovo obiettivo</button>';
+  for(const id of['goalBox','searchCard','offersCard'])$(id).classList.toggle('hide',!G);
+  $('noGoal').classList.toggle('hide',!!G);
+  if(G){
+    const o=goalOffer(G);
+    $('have').textContent=eur(have);$('gname').textContent=G.name;
+    if(o){
+      const miss=Math.max(0,o.price-have),p=Math.max(0,Math.min(100,Math.round(have/o.price*100)));
+      $('goal').textContent=eur(o.price);
+      $('goalwhere').textContent=`${o.kind}${o.note?' · '+o.note:''} · ${o.shop} (${fdate(o.date)})`;
+      $('miss').textContent=eur(miss);$('fill').style.width=p+'%';$('pct').textContent=p+'%';
+      const m=$('msg');m.classList.toggle('win',!miss);
+      m.textContent=!miss?'Ce l\'hai fatta! Hai abbastanza. Controlla che l\'offerta sia ancora valida!':p>=75?'Ci sei quasi! Tieni d\'occhio le offerte.':p>=40?'Ottimo, sei a buon punto!':'Si parte! Ogni regalo ti avvicina.';
+    }else{
+      $('goal').textContent='?';$('goalwhere').textContent='Premi "Cerca offerte" qui sotto';
+      $('miss').textContent='–';$('fill').style.width='0';$('pct').textContent='';
+      $('msg').textContent='Trova la prima offerta per sapere quanto ti serve.';$('msg').classList.remove('win');
+    }
+    if(document.activeElement!==$('term'))$('term').value=G.term;
+    const t=G.term||G.name;
+    $('goBtn').href='https://www.google.com/search?udm=28&q='+q(t);
+    $('siteLinks').innerHTML=S.sites.length?S.sites.map(x=>{const u=safe(fill(x.url,t));return u?`<span class="site"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a><button type="button" data-ds="${x.id}" aria-label="Togli ${esc(x.name)}">×</button></span>`:''}).join(''):'<span class="empty">Nessun sito: aggiungine uno qui sotto.</span>';
+    const os=[...G.offers].sort((a,b)=>a.price-b.price);
+    $('offerList').innerHTML=os.length?os.map(x=>{const on=o&&x.id===o.id;return `<li class="${on?'best':''}"><div class="main">${safe(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.shop)} ↗</a>`:esc(x.shop)} <span class="tag">${esc(x.kind)}</span>${x.note?`<span class="tag">${esc(x.note)}</span>`:''}${on?'<span class="tag g">Obiettivo</span>':''}<small>${x.prev?`prima ${eur(x.prev)} · aggiornata il `:'trovata il '}${fdate(x.date)}${have>=x.price?' · ti bastano già i soldi!':' · ti mancano '+eur(x.price-have)}</small></div><span class="amt">${eur(x.price)}</span>${on?'':`<button class="btn ghost" data-pick="${x.id}">Scegli</button>`}<button class="btn ghost" data-up="${x.id}">Aggiorna</button><button class="btn x" data-do="${x.id}" aria-label="Elimina offerta">×</button></li>`}).join(''):'<li class="empty">Nessuna offerta ancora. Premi un pulsante di "Cerca offerte"!</li>';
+    const hist=[...G.offers].sort((a,b)=>a.date.localeCompare(b.date)||a.t-b.t);
+    $('trend').textContent=hist.length>1&&o&&hist[0].price>o.price?`La tua prima offerta era ${eur(hist[0].price)}: cercando bene hai già risparmiato ${eur(hist[0].price-o.price)}!`:'';
+  }
+  const ms=[...S.money].sort((a,b)=>b.date.localeCompare(a.date)||b.t-a.t);
+  $('moneyList').innerHTML=ms.length?ms.map(m=>`<li><div class="main">${esc(m.who||(m.type==='out'?'Spesa':'Regalo'))}<small>${fdate(m.date)}</small></div><span class="amt ${m.type==='out'?'minus':'plus'}">${m.type==='out'?'−':'+'}${eur(m.amt)}</span><button class="btn x" data-dm="${m.id}" aria-label="Elimina">×</button></li>`).join(''):'<li class="empty">Ancora niente: aggiungi il primo regalo!</li>';
+  const ar=S.goals.filter(g=>g.status!=='active').sort((a,b)=>(b.closed||'').localeCompare(a.closed||''));
+  $('archList').innerHTML=ar.length?ar.map(g=>`<li><div class="main">${esc(g.name)} ${g.status==='bought'?'<span class="tag g">Comprato</span>':'<span class="tag r">Non comprato</span>'}<small>${g.status==='bought'?'il '+fdate(g.closed):'lasciato perdere il '+fdate(g.closed)} · ${g.offers.length} ${g.offers.length===1?'offerta trovata':'offerte trovate'}</small></div>${g.status==='bought'?`<span class="amt">${eur(g.paid)}</span>`:''}${g.status==='dropped'?`<button class="btn ghost" data-reopen="${g.id}">Riprova</button>`:''}<button class="btn x" data-dg="${g.id}" aria-label="Elimina dall'archivio">×</button></li>`).join(''):'<li class="empty">Ancora nessuna missione finita.</li>';
+  save();
+}
+
+$('mDate').value=today();
+$('fMoney').addEventListener('submit',e=>{
+  e.preventDefault();
+  const amt=parseFloat($('mAmt').value);if(!(amt>0))return;
+  S.money.push({id:uid(),t:Date.now(),amt,who:$('mWho').value.trim(),date:$('mDate').value||today(),type:$('mType').value});
+  $('mAmt').value='';$('mWho').value='';$('mDate').value=today();$('mType').value='in';
+  render();
+});
+$('term').addEventListener('input',()=>{const G=cur();if(G){G.term=$('term').value;render()}});
+$('fOffer').addEventListener('submit',e=>{
+  e.preventDefault();
+  const G=cur();if(!G)return;
+  const price=parseFloat($('oPrice').value);if(!(price>0))return;
+  const before=goalOffer(G);
+  const link=safe($('oLink').value.trim());
+  G.offers.push({id:uid(),t:Date.now(),price,link,shop:$('oShop').value.trim()||shopFrom(link)||'Offerta',kind:$('oKind').value,note:$('oNote').value.trim(),date:today()});
+  const pop=$('pop');
+  if(!before)pop.textContent=`Primo obiettivo fissato: ${eur(price)}.`;
+  else if(price<before.price){G.pick=null;pop.textContent=`Grande! Questa costa ${eur(before.price-price)} in meno: il tuo obiettivo scende a ${eur(price)}.`}
+  else pop.textContent=`Salvata. La tua offerta migliore resta quella da ${eur(before.price)}.`;
+  pop.classList.add('on');
+  $('oPrice').value='';$('oShop').value='';$('oNote').value='';$('oLink').value='';
+  render();
+});
+$('fSite').addEventListener('submit',e=>{
+  e.preventDefault();
+  let u=$('sUrl').value.trim();if(!safe(u)){$('siteMsg').textContent='L\'indirizzo deve iniziare con https://';return}
+  const k=u.search(/prova/i);
+  if(k>=0)u=u.slice(0,k)+'{q}'+u.slice(k+5);
+  S.sites.push({id:uid(),name:$('sName').value.trim(),url:u});
+  $('siteMsg').textContent=k>=0?'Sito aggiunto! Cercherà quello che scrivi in "Cosa cerco".':'Sito aggiunto, ma non ho trovato la parola "prova" nell\'indirizzo: aprirà sempre la stessa pagina.';
+  $('sName').value='';$('sUrl').value='';render();
+});
+let upId=null;
+$('uCancel').addEventListener('click',()=>close($('dUp')));
+$('fUp').addEventListener('submit',e=>{
+  e.preventDefault();
+  const G=cur(),o=G&&G.offers.find(x=>x.id===upId),p=parseFloat($('uPrice').value);
+  if(o&&p>0){if(p!==o.price){o.prev=o.price;o.price=p}o.date=today()}
+  close($('dUp'));render();
+});
+const close=d=>{try{d.close()}catch(e){d.removeAttribute('open')}};
+const open=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
+$('fNew').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('nName').value.trim();if(!name)return;
+  const g=newGoal(name,$('nTerm').value.trim());S.goals.push(g);S.cur=g.id;
+  $('nName').value='';$('nTerm').value='';$('pop').classList.remove('on');close($('dNew'));render();
+});
+$('nCancel').addEventListener('click',()=>close($('dNew')));
+$('bBuy').addEventListener('click',()=>{const G=cur();if(!G)return;const o=goalOffer(G);$('bPrice').value=o?o.price:'';open($('dBuy'))});
+$('bCancel').addEventListener('click',()=>close($('dBuy')));
+$('fBuy').addEventListener('submit',e=>{
+  e.preventDefault();
+  const G=cur(),p=parseFloat($('bPrice').value);if(!G||!(p>=0))return;
+  G.status='bought';G.paid=p;G.closed=today();
+  if(p>0)S.money.push({id:uid(),t:Date.now(),amt:p,who:'Comprato: '+G.name,date:today(),type:'out'});
+  $('pop').classList.remove('on');close($('dBuy'));render();
+});
+$('bDrop').addEventListener('click',()=>{const G=cur();if(!G)return;G.status='dropped';G.closed=today();$('pop').classList.remove('on');render()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const G=cur(),d=b.dataset;
+  if(b.id==='bNew')open($('dNew'));
+  if(d.tab){S.cur=d.tab;$('pop').classList.remove('on');render()}
+  if(d.dm){S.money=S.money.filter(m=>m.id!==d.dm);render()}
+  if(d.do&&G){G.offers=G.offers.filter(o=>o.id!==d.do);if(G.pick===d.do)G.pick=null;render()}
+  if(d.pick&&G){G.pick=d.pick;render()}
+  if(d.up&&G){const o=G.offers.find(x=>x.id===d.up);if(o){upId=o.id;$('upInfo').textContent=`${o.shop}: prima costava ${eur(o.price)}. Riapri l'offerta e scrivi il prezzo di oggi.`;$('uPrice').value=o.price;open($('dUp'))}}
+  if(d.ds){S.sites=S.sites.filter(x=>x.id!==d.ds);render()}
+  if(d.reopen){const g=S.goals.find(x=>x.id===d.reopen);if(g){g.status='active';delete g.closed;S.cur=g.id;render()}}
+  if(d.dg){S.goals=S.goals.filter(x=>x.id!==d.dg);render()}
+});
+$('bCopy').addEventListener('click',async()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  try{await navigator.clipboard.writeText(code);$('bkMsg').textContent='Codice copiato! Incollalo in una nota o in un messaggio a te stesso.'}
+  catch(err){$('restoreTxt').value=code;$('restoreTxt').closest('details').open=true;$('bkMsg').textContent='Non riesco a copiare da solo: il codice è nel riquadro, selezionalo e copialo tu.'}
+});
+$('bRestore').addEventListener('click',()=>{
+  try{const d=JSON.parse(decodeURIComponent(escape(atob($('restoreTxt').value.trim()))));if(!Array.isArray(d.money)||!Array.isArray(d.goals))throw 0;S={money:d.money,goals:d.goals,cur:d.cur||null,sites:Array.isArray(d.sites)?d.sites:DEF_SITES};render();$('bkMsg').textContent='Fatto, dati ripristinati!';$('restoreTxt').value=''}
+  catch(err){$('bkMsg').textContent='Codice non valido: controlla di averlo copiato tutto.'}
+});
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#fMoney input,#fMoney select,#fOffer input,#fOffer select,#fSite input').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
