@@ -61,7 +61,8 @@ main{padding:24px 0 40px;display:grid;gap:20px}
 .links.used a{background:#5a2aa0}
 .links a::after{content:"↗";margin-left:6px;opacity:.7}
 h3{font-size:17px;margin:14px 0 4px}
-.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin:14px 0 6px;border-radius:16px;background:linear-gradient(90deg,#0a5fd6,#1f6fff);color:#fff;text-decoration:none;font-size:24px;font-weight:800}
+.gos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin:14px 0 6px;border-radius:16px;background:linear-gradient(90deg,#0a5fd6,#1f6fff);color:#fff;text-decoration:none;font-size:20px;font-weight:800}
 .go::after{content:"↗";font-size:20px;opacity:.8}
 .site{display:inline-flex;align-items:center;border-radius:12px;background:var(--deep)}
 .site a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px 0 16px;color:#fff;text-decoration:none;font-weight:600}
@@ -137,8 +138,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
       <p class="sub">Premi un pulsante: si apre la ricerca già pronta con i prezzi di adesso.</p>
       <label for="term">Cosa cerco</label>
       <input id="term" maxlength="60">
-      <a class="go" id="goBtn" href="#" target="_blank" rel="noopener">Cerca</a>
-      <p class="sub">Si apre Google Shopping con le offerte di tanti negozi.</p>
+      <div class="gos"><a class="go" id="goTp" href="#" target="_blank" rel="noopener">Trovaprezzi</a><a class="go" id="goId" href="#" target="_blank" rel="noopener">Idealo</a></div>
+      <p class="sub">Confrontano tanti negozi e dicono se il prodotto è disponibile e quanto costa la spedizione.</p>
       <details id="moreSites">
         <summary>Altri siti (anche usato)</summary>
         <div class="links" id="siteLinks"></div>
@@ -155,8 +156,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
       <details class="guide" id="guide">
         <summary>Come si salva un'offerta (guida)</summary>
         <ol>
-          <li>Premi <b>Cerca</b> e tocca l'offerta che ti piace.</li>
-          <li>Se sei su Google Shopping, tocca il negozio (es. Unieuro) finché arrivi <b>sul sito del negozio</b>: lì vedi il prezzo giusto e le spese di spedizione.</li>
+          <li>Premi <b>Trovaprezzi</b> o <b>Idealo</b> e scegli un'offerta segnata come <b>disponibile</b>.</li>
+          <li>Tocca l'offerta finché arrivi <b>sul sito del negozio</b> (es. Unieuro). Controlla che ci sia il tasto <b>Aggiungi al carrello</b>: è l'unica prova sicura che il prodotto c'è davvero. Guarda anche le spese di spedizione.</li>
           <li><b>Android</b> (con l'app installata): premi <b>Condividi</b> e scegli <b>Missioni</b>. Il link arriva qui da solo.<br><b>iPhone</b> (o se Missioni non compare): premi <b>Condividi → Copia</b> (o "Copia link"), torna qui e premi <b>Incolla link</b>.</li>
           <li>Scrivi <b>prezzo</b> e <b>spedizione</b> e premi <b>Salva offerta</b>.</li>
         </ol>
@@ -179,7 +180,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 
   <section class="card" id="offersCard">
     <h2>Le offerte che hai trovato</h2>
-    <p class="sub">Tocca il nome del negozio per riaprire l'offerta. Se il prezzo cambia premi "Aggiorna", se l'offerta finisce toglila con ×. L'obiettivo è quella evidenziata: in automatico la più economica, oppure quella che scegli con "Scegli".</p>
+    <p class="sub">Tocca il nome del negozio per riaprire l'offerta. Le offerte di più di 3 giorni fa sono segnate "da ricontrollare": riaprile e, se ci sono ancora, premi "Aggiorna". se l'offerta finisce toglila con ×. L'obiettivo è quella evidenziata: in automatico la più economica, oppure quella che scegli con "Scegli".</p>
     <ul class="list" id="offerList"></ul>
     <p class="sub" id="trend"></p>
     <div class="row">
@@ -272,7 +273,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const q=encodeURIComponent;
 const DEF_SITES=[
- ['Idealo','https://www.idealo.it/MainSearchProductCategory.html?q={q}'],
+ ['Google Shopping','https://www.google.com/search?udm=28&q={q}'],
  ['Amazon','https://www.amazon.it/s?k={q}&s=price-asc-rank'],
  ['eBay','https://www.ebay.it/sch/i.html?_nkw={q}&_sop=15'],
  ['Subito.it (usato)','https://www.subito.it/annunci-italia/vendita/usato/?q={q}'],
@@ -280,6 +281,7 @@ const DEF_SITES=[
  ['Volantini','https://www.google.com/search?q=offerta+volantino+{q}']
 ].map(([name,url])=>({id:uid(),name,url}));
 if(!Array.isArray(S.sites))S.sites=DEF_SITES;
+if(!S.v3){S.v3=1;S.sites=S.sites.filter(x=>!/idealo\.it/.test(x.url));if(!S.sites.some(x=>/google\.com\/search\?udm=28/.test(x.url)))S.sites.unshift({id:uid(),name:'Google Shopping',url:'https://www.google.com/search?udm=28&q={q}'})}
 const fill=(tpl,t)=>tpl.includes('{q}')?tpl.split('{q}').join(q(t)):tpl;
 const safe=u=>/^https?:\/\//i.test(u)?u:'';
 const KNOWN={amazon:'Amazon',unieuro:'Unieuro',mediaworld:'MediaWorld',euronics:'Euronics',expert:'Expert',comet:'Comet',gamestop:'GameStop',trony:'Trony',ebay:'eBay',subito:'Subito',vinted:'Vinted',idealo:'Idealo',trovaprezzi:'Trovaprezzi',carrefour:'Carrefour',esselunga:'Esselunga',coop:'Coop',leroymerlin:'Leroy Merlin',decathlon:'Decathlon',zalando:'Zalando',ikea:'Ikea',aliexpress:'AliExpress',temu:'Temu',yeppon:'Yeppon',ollo:'Ollo',monclick:'Monclick'};
@@ -287,6 +289,7 @@ const linkInfo=u=>{try{let x=new URL(u);for(const k of['url','q','adurl','u','de
 const shopFrom=u=>(linkInfo(u)||{}).shop||'';
 const firstUrl=t=>{const m=String(t||'').match(/https?:\/\/\S+/);return m?m[0].replace(/[)\].,;]+$/,''):''};
 const T=o=>o.price+(o.ship||0);
+const stale=o=>{const[y,m,d]=o.date.split('-').map(Number);return (new Date()-new Date(y,m-1,d))/864e5>3};
 const shipTxt=o=>o.shipT==='free'?'spedizione gratis':o.shipT==='pickup'?'ritiro in negozio':o.shipT==='paid'?`${eur(o.price)} + ${eur(o.ship||0)} spedizione`:'spedizione: non so';
 
 const active=()=>S.goals.filter(g=>g.status==='active');
@@ -319,10 +322,11 @@ function render(){
     }
     if(document.activeElement!==$('term'))$('term').value=G.term;
     const t=G.term||G.name;
-    $('goBtn').href='https://www.google.com/search?udm=28&q='+q(t);
+    $('goTp').href='https://www.trovaprezzi.it/categoria.aspx?libera='+q(t)+'&id=-1';
+    $('goId').href='https://www.idealo.it/MainSearchProductCategory.html?q='+q(t);
     $('siteLinks').innerHTML=S.sites.length?S.sites.map(x=>{const u=safe(fill(x.url,t));return u?`<span class="site"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a><button type="button" data-ds="${x.id}" aria-label="Togli ${esc(x.name)}">×</button></span>`:''}).join(''):'<span class="empty">Nessun sito: aggiungine uno qui sotto.</span>';
     const os=[...G.offers].sort((a,b)=>T(a)-T(b));
-    $('offerList').innerHTML=os.length?os.map(x=>{const on=o&&x.id===o.id;return `<li class="${on?'best':''}"><div class="main">${safe(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.shop)} ↗</a>`:esc(x.shop)} <span class="tag">${esc(x.kind)}</span>${x.note?`<span class="tag">${esc(x.note)}</span>`:''}${on?'<span class="tag g">Obiettivo</span>':''}<small>${x.prev?`prima ${eur(x.prev)} · aggiornata il `:'trovata il '}${fdate(x.date)} · ${shipTxt(x)}${have>=T(x)?' · ti bastano già i soldi!':' · ti mancano '+eur(T(x)-have)}</small></div><span class="amt">${eur(T(x))}</span>${on?'':`<button class="btn ghost" data-pick="${x.id}">Scegli</button>`}<button class="btn ghost" data-up="${x.id}">Aggiorna</button><button class="btn x" data-do="${x.id}" aria-label="Elimina offerta">×</button></li>`}).join(''):'<li class="empty">Nessuna offerta ancora. Premi un pulsante di "Cerca offerte"!</li>';
+    $('offerList').innerHTML=os.length?os.map(x=>{const on=o&&x.id===o.id;return `<li class="${on?'best':''}"><div class="main">${safe(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.shop)} ↗</a>`:esc(x.shop)} <span class="tag">${esc(x.kind)}</span>${x.note?`<span class="tag">${esc(x.note)}</span>`:''}${on?'<span class="tag g">Obiettivo</span>':''}${stale(x)?'<span class="tag r">da ricontrollare</span>':''}<small>${x.prev?`prima ${eur(x.prev)} · aggiornata il `:'trovata il '}${fdate(x.date)} · ${shipTxt(x)}${have>=T(x)?' · ti bastano già i soldi!':' · ti mancano '+eur(T(x)-have)}</small></div><span class="amt">${eur(T(x))}</span>${on?'':`<button class="btn ghost" data-pick="${x.id}">Scegli</button>`}<button class="btn ghost" data-up="${x.id}">Aggiorna</button><button class="btn x" data-do="${x.id}" aria-label="Elimina offerta">×</button></li>`}).join(''):'<li class="empty">Nessuna offerta ancora. Premi un pulsante di "Cerca offerte"!</li>';
     const hist=[...G.offers].sort((a,b)=>a.date.localeCompare(b.date)||a.t-b.t);
     $('trend').textContent=hist.length>1&&o&&T(hist[0])>T(o)?`La tua prima offerta era ${eur(T(hist[0]))}: cercando bene hai già risparmiato ${eur(T(hist[0])-T(o))}!`:'';
   }
