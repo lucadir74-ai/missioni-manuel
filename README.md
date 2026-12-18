@@ -2,13 +2,16 @@
 
 Un salvadanaio digitale per mettere da parte i soldi e raggiungere i propri obiettivi (il primo: la PS5).
 
-- **+ Soldi**: si segnano i soldi ricevuti e quelli spesi.
-- **Obiettivi**: uno per ogni cosa da comprare.
-- **Cerca il prezzo migliore**: Trovaprezzi e Idealo (confrontano tutti i negozi), siti dell'usato (Subito, eBay, Vinted) e altri siti.
-- **Le tue ricerche**: una pagina di risultati con i filtri giusti si salva come pulsante (Condividi → Missioni, oppure "Modifica ricerche").
-- **+ Offerta**: si salva con link, negozio, prezzo e spedizione; su Android si può mandare direttamente da Condividi → Missioni.
-- **Offerte salvate**: lista a tendina con negozio e prezzo; l'obiettivo è sempre l'offerta migliore (prezzo + spedizione).
-- **Archivio**: le cose comprate e quelle lasciate perdere.
+- **La sfida delle due linee**: un grafico con due linee. Quella blu sono i soldi messi da parte, quella arancione è il prezzo. Quando la linea blu raggiunge quella arancione, i soldi bastano.
+- **1. Controlla il prezzo**: ci sono Trovaprezzi e Idealo, che confrontano tanti negozi. Poi i siti dell'usato (Subito, eBay, Vinted) e altri siti. Una pagina di risultati con i filtri giusti si può salvare come pulsante in "Le tue ricerche" (Condividi → Missioni, oppure "Modifica ricerche").
+- **2. Scrivi il prezzo più basso**: basta il prezzo, con la spedizione compresa. Ogni controllo diventa un punto della linea arancione. Il prezzo di oggi è il più basso segnato nell'ultimo giorno di controllo.
+- **Fatti avvisare da Idealo**: una guida per impostare l'avviso di prezzo gratuito di Idealo, con la cifra già suggerita.
+- **Ho ricevuto soldi**: si segnano i soldi ricevuti e quelli spesi, e la linea blu sale a gradini.
+- **Storico prezzi** e **Movimenti**: gli stessi dati del grafico, in elenco.
+- **Quando conviene comprare**: i periodi di sconti dell'anno (Days of Play, Prime Day, Black Friday) con il prossimo in evidenza.
+- **Obiettivi e Archivio**: si può avere un obiettivo per ogni cosa da comprare. L'archivio raccoglie le cose comprate e quelle a cui si è rinunciato.
+
+Non c'è nessuna previsione: il grafico mostra solo quello che è successo davvero.
 
 I dati restano salvati solo nel browser del telefono di chi lo usa: non vengono inviati da nessuna parte.
 Per non perderli c'è il pulsante "Copia il mio codice" (copia di sicurezza da incollare in una nota).
