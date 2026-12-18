@@ -52,8 +52,7 @@ header .hi{opacity:.85}
 .install .btn{background:#06183f;color:#fff}
 
 main.wrap{padding-top:20px;padding-bottom:40px;display:grid;gap:16px}
-.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.actions .btn{min-height:62px;font-size:20px;font-weight:800;border-radius:16px}
+.step{min-height:62px;font-size:20px;font-weight:800;border-radius:16px;width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .card h2{font-size:22px;font-weight:800;margin-bottom:10px}
 p.sub{margin:6px 0 10px;color:var(--mut);font-size:15px}
@@ -146,13 +145,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <div class="install hide" id="install"><div class="wrap"><span>Installa Missioni come app: tornare dai siti sarà più facile e comparirà in <b>Condividi</b>.</span><button class="btn" type="button" id="bInstall">Installa</button></div></div>
 
 <main class="wrap">
-  <div class="actions">
-    <button class="btn" id="aMoney" type="button">+ Soldi</button>
-    <button class="btn alt" id="aOffer" type="button">+ Offerta</button>
-  </div>
-
   <section class="card" id="searchCard">
-    <h2>Cerca il prezzo migliore</h2>
+    <h2>1. Cerca i prezzi</h2>
     <label for="term">Cosa cerchi?</label>
     <input id="term" maxlength="60">
     <div class="gos"><a class="go" id="goTp" href="#" target="_blank" rel="noopener">Trovaprezzi</a><a class="go" id="goId" href="#" target="_blank" rel="noopener">Idealo</a></div>
@@ -168,6 +162,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
     <div class="row"><button class="btn ghost" type="button" id="bEdit">Modifica ricerche</button></div>
   </section>
 
+  <button class="btn alt step" id="aOffer" type="button">2. Ho trovato un'offerta</button>
+
   <details class="card fold" id="offBox">
     <summary><span>Offerte salvate <b id="offCount"></b></span></summary>
     <p class="sub">Tocca un'offerta per vedere i dettagli. Quella con la ★ è il tuo obiettivo.</p>
@@ -175,6 +171,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
     <p class="sub" id="trend"></p>
     <div class="row"><button class="btn alt" id="bBuy" type="button">L'ho comprato!</button><button class="btn ghost" id="bDrop" type="button">Ci rinuncio</button></div>
   </details>
+
+  <button class="btn step" id="aMoney" type="button">Ho ricevuto soldi</button>
 
   <details class="card fold">
     <summary><span>Movimenti del salvadanaio <b id="monCount"></b></span></summary>
@@ -397,7 +395,7 @@ function render(){
       const m=$('msg');m.classList.toggle('win',!miss);
       m.textContent=!miss?'Ce l\'hai fatta! Hai abbastanza. Controlla che l\'offerta ci sia ancora!':p>=75?'Ci sei quasi! Tieni d\'occhio le offerte.':p>=40?'Ottimo, sei a buon punto!':'Si parte! Ogni regalo ti avvicina.';
     }else{
-      $('goal').textContent='?';$('goalwhere').textContent='Cerca il prezzo e salva un\'offerta';
+      $('goal').textContent='?';$('goalwhere').textContent='Cerca i prezzi e segna l\'offerta migliore';
       $('miss').textContent='–';$('fill').style.width='0';$('pct').textContent='';
       $('msg').textContent='Trova la prima offerta per sapere quanto ti serve.';$('msg').classList.remove('win');
     }
@@ -421,13 +419,13 @@ function render(){
 <p>${x.prev?`Prima costava ${eur(x.prev)} · aggiornata il `:'Trovata il '}${fdate(x.date)} ${stale(x)?'<span class="tag r">da ricontrollare</span>':''}</p>
 <p>${have>=T(x)?'Ti bastano già i soldi!':'Ti mancano '+eur(T(x)-have)}</p>
 <div class="row">${lk?`<a class="btn ghost" href="${esc(lk)}" target="_blank" rel="noopener">Apri ↗</a>`:''}${on?'':`<button class="btn ghost" type="button" data-pick="${x.id}">Fai obiettivo</button>`}<button class="btn ghost" type="button" data-up="${x.id}">Aggiorna</button><button class="btn danger" type="button" data-do="${x.id}">Elimina</button></div>
-</div></details></li>`}).join(''):'<li class="empty">Nessuna offerta ancora: cerca il prezzo e premi "+ Offerta".</li>';
+</div></details></li>`}).join(''):'<li class="empty">Nessuna offerta ancora: cerca i prezzi e poi premi "2. Ho trovato un\'offerta".</li>';
     const hist=[...G.offers].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.t-b.t);
     $('trend').textContent=hist.length>1&&o&&T(hist[0])>T(o)?`La tua prima offerta era ${eur(T(hist[0]))}: cercando bene hai già risparmiato ${eur(T(hist[0])-T(o))}!`:'';
   }
   const ms=[...S.money].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.t-a.t);
   $('monCount').textContent=ms.length?`(${ms.length})`:'';
-  $('moneyList').innerHTML=ms.length?ms.map(m=>`<li><div class="main">${esc(m.who||(m.type==='out'?'Spesa':'Regalo'))}<small>${fdate(m.date)}</small></div><span class="amt ${m.type==='out'?'minus':'plus'}">${m.type==='out'?'−':'+'}${eur(m.amt)}</span><button class="btn x" type="button" data-dm="${m.id}" aria-label="Elimina">×</button></li>`).join(''):'<li class="empty">Ancora niente: premi "+ Soldi" quando ricevi un regalo!</li>';
+  $('moneyList').innerHTML=ms.length?ms.map(m=>`<li><div class="main">${esc(m.who||(m.type==='out'?'Spesa':'Regalo'))}<small>${fdate(m.date)}</small></div><span class="amt ${m.type==='out'?'minus':'plus'}">${m.type==='out'?'−':'+'}${eur(m.amt)}</span><button class="btn x" type="button" data-dm="${m.id}" aria-label="Elimina">×</button></li>`).join(''):'<li class="empty">Ancora niente: premi "Ho ricevuto soldi" quando ricevi un regalo!</li>';
   const ar=S.goals.filter(g=>g.status!=='active').sort((a,b)=>(b.closed||'').localeCompare(a.closed||''));
   $('arcCount').textContent=ar.length?`(${ar.length})`:'';
   $('archList').innerHTML=ar.length?ar.map(g=>`<li><div class="main">${esc(g.name)} ${g.status==='bought'?'<span class="tag g">Comprato</span>':'<span class="tag r">Non comprato</span>'}<small>${g.status==='bought'?'il '+fdate(g.closed):'lasciato perdere il '+fdate(g.closed)} · ${g.offers.length} ${g.offers.length===1?'offerta trovata':'offerte trovate'}</small></div>${g.status==='bought'?`<span class="amt">${eur(g.paid)}</span>`:''}${g.status==='dropped'?`<button class="btn ghost" type="button" data-reopen="${g.id}">Riprova</button>`:''}<button class="btn x" type="button" data-dg="${g.id}" aria-label="Elimina dall'archivio">×</button></li>`).join(''):'<li class="empty">Ancora nessuna missione finita.</li>';
