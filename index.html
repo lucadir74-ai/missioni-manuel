@@ -329,7 +329,7 @@ function render(){
     if(document.activeElement!==$('term'))$('term').value=G.term;
     const t=G.term||G.name;
     $('goTp').href='https://www.trovaprezzi.it/categoria.aspx?libera='+q(t)+'&id=-1';
-    $('goId').href='https://www.idealo.it/confronta-prezzi/MainSearchProductCategory.html?q='+q(t);
+    $('goId').href=/ps\s*5|playstation\s*5/i.test(G.name+' '+t)?'https://www.idealo.it/cat/3189/console-di-gioco.html?q='+q(t)+'&qd='+q(t):'https://www.google.com/search?q='+q('site:idealo.it '+t);
     $('goAz').href='https://www.amazon.it/s?k='+q(t)+'&s=price-asc-rank';
     $('siteLinks').innerHTML=S.sites.length?S.sites.map(x=>{const u=safe(fill(x.url,t));return u?`<span class="site"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a><button type="button" data-ds="${x.id}" aria-label="Togli ${esc(x.name)}">×</button></span>`:''}).join(''):'<span class="empty">Nessun sito: aggiungine uno qui sotto.</span>';
     const os=[...G.offers].sort((a,b)=>T(a)-T(b));
