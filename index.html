@@ -128,9 +128,44 @@ dialog h2{font-size:22px;margin-bottom:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));background:#06183f;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;width:max-content;max-width:min(92vw,480px);box-shadow:0 8px 30px rgba(0,0,0,.35);transition:transform .3s;z-index:10}
 #toast.on{transform:translate(-50%,0)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
+/* scommessa */
+.bet{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#f1ebff,#1f1838);border:1px solid light-dark(#dccfff,#3a2d63)}
+.bet p{margin:0 0 10px}
+.bet>:last-child{margin-bottom:0}
+.betbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.betbtns button{background:var(--card);color:light-dark(#4b2390,#e2d6ff);border:2px solid light-dark(#7b4fd0,#7b5cc4);min-height:52px;padding:0 6px;font-size:17px;font-weight:800}
+p.betscore{font-size:14px;color:var(--mut);margin:10px 0 0}
+.btn.small{min-height:40px;padding:0 14px;font-size:15px}
+
+/* trofei */
+.t-b{--tc:#c47a35}.t-s{--tc:#8f9bab}.t-g{--tc:#e3a90b}.t-p{--tc:#56b6e0}
+.cup{flex:none;display:grid;place-items:center;border-radius:50%;color:light-dark(#d3d9e4,#2c3753)}
+.cup svg{width:60%;height:60%}
+.trosum{display:block}
+.minis{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.minis .cup{width:22px;height:22px}.minis .cup svg{width:100%;height:100%}
+.minis .cup.on,.tro.on .cup{color:var(--tc)}
+.minis .cup:not(.on){opacity:.7}
+.trophies{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.tro{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line)}
+.tro .cup{width:48px;height:48px;background:var(--bg)}
+.tro.off{border-style:dashed}
+.tro.on{border-color:color-mix(in srgb,var(--tc) 60%,var(--line));background:color-mix(in srgb,var(--tc) 7%,var(--card))}
+.tro.on .cup{background:color-mix(in srgb,var(--tc) 22%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 55%,transparent)}
+.tro b{display:block;line-height:1.25}
+.tro small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.tro small.meta{font-weight:600;margin-top:2px}
+.tro.off b{color:var(--mut)}
+.tpop{position:fixed;left:50%;top:12px;transform:translate(-50%,calc(-100% - 40px));background:#06183f;color:#fff;border-radius:16px;padding:12px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:35;width:max-content;max-width:min(92vw,420px);transition:transform .4s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+.tpop.on{transform:translate(-50%,0)}
+.tpop .tt{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#5ff3d9}
+.tpop .ti{display:flex;align-items:center;gap:12px;margin-top:8px;font-weight:800;font-size:18px;line-height:1.2}
+.tpop .ti small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.tpop .cup{width:40px;height:40px;background:rgba(255,255,255,.1);color:var(--tc)}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
 @media(max-width:700px){.big{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.big .goal{grid-column:1/-1}}
 @media(max-width:420px){.form{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.bar i,#toast,summary::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.bar i,#toast,.tpop,summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -168,6 +203,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
   <section class="card" id="searchCard">
     <h2>1. Controlla il prezzo</h2>
     <p class="sub">Apri un sito e guarda il prezzo più basso, spedizione compresa.</p>
+    <div class="bet hide" id="betBox" aria-live="polite"></div>
     <label for="term">Cosa cerchi?</label>
     <input id="term" maxlength="60">
     <div class="gos"><a class="go" id="goTp" href="#" target="_blank" rel="noopener">Trovaprezzi</a><a class="go" id="goId" href="#" target="_blank" rel="noopener">Idealo</a></div>
@@ -208,6 +244,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
   </section>
 
   <button class="btn step" id="aMoney" type="button">Ho ricevuto soldi</button>
+
+  <details class="card fold" id="troFold">
+    <summary><span class="trosum">Trofei <b id="troCount"></b><span class="minis" id="troMini" aria-hidden="true"></span></span></summary>
+    <p class="sub">Ogni missione ha i suoi trofei da sbloccare: bronzo, argento, oro e platino.</p>
+    <ul class="trophies" id="troList"></ul>
+  </details>
 
   <details class="card fold">
     <summary><span>Storico prezzi <b id="chkCount"></b></span></summary>
@@ -297,6 +339,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="tpop" class="tpop" role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -312,7 +355,7 @@ const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UT
 const dayStr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
 const shortDate=n=>new Date(n*864e5).toLocaleDateString('it-IT',{day:'numeric',month:'short',timeZone:'UTC'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const newGoal=(name,term)=>({id:uid(),name,term:term||name,status:'active',checks:[],pins:[],created:today()});
+const newGoal=(name,term)=>({id:uid(),name,term:term||name,status:'active',checks:[],pins:[],tro:{},met:false,created:today(),createdT:Date.now()});
 const SITE=(name,url,grp)=>({id:uid(),name,url,grp});
 const DEF_SITES=()=>[
   SITE('Subito','https://www.subito.it/annunci-italia/vendita/usato/?q={q}','used'),
@@ -338,6 +381,7 @@ function migrate(){
   if(!Array.isArray(S.goals))S.goals=[];
   for(const g of S.goals){
     if(!Array.isArray(g.pins))g.pins=[];
+    if(!g.tro||typeof g.tro!=='object')g.tro={};
     if(!Array.isArray(g.checks)){
       /* le vecchie offerte diventano prezzi controllati (prezzo + spedizione) */
       g.checks=(g.offers||[]).filter(o=>o&&o.price>0).map(o=>({id:o.id||uid(),t:o.t||0,date:o.date||today(),price:Math.round((o.price+(o.ship||0))*100)/100,shop:o.shop||'',kind:/usat/i.test(o.kind||'')?'Usato':'Nuovo',link:o.link||''}));
@@ -389,6 +433,87 @@ const daily=g=>{const by={};for(const c of g.checks){const b=by[c.date];if(!b||c
 const priceNow=g=>{const d=daily(g);return d.length?d[d.length-1]:null};
 const ageDays=c=>dayNum(today())-dayNum(c.date);
 
+/* ---- trofei ---- */
+const TIERS={b:'Bronzo',s:'Argento',g:'Oro',p:'Platino'};
+const TROPHIES=[
+  {id:'check1',tier:'b',name:'Primo controllo',how:'Scrivi il primo prezzo.',ok:g=>g.checks.length>0},
+  {id:'gift1',tier:'b',name:'Primi soldi',how:'Segna i primi soldi ricevuti durante la missione.',ok:(g,x)=>x.gifts},
+  {id:'bet1',tier:'b',name:'Prima scommessa',how:'Scommetti se il prezzo è sceso, uguale o salito.',ok:g=>!!g.bet||(g.bets||0)>0},
+  {id:'p25',tier:'b',name:'Un quarto',how:'Metti da parte un quarto del prezzo.',ok:(g,x)=>x.pct>=25},
+  {id:'p50',tier:'s',name:'Metà strada',how:'Metti da parte metà del prezzo.',ok:(g,x)=>x.pct>=50},
+  {id:'low',tier:'s',name:'Cacciatore di offerte',how:'Trova un prezzo più basso di tutti quelli dei giorni prima.',ok:(g,x)=>x.record},
+  {id:'bet3',tier:'s',name:'Indovino',how:'Vinci 3 scommesse di fila.',ok:g=>(g.betBest||0)>=3},
+  {id:'week4',tier:'s',name:'Costanza',how:'Controlla il prezzo per 4 settimane di fila.',ok:(g,x)=>x.weeks>=4},
+  {id:'p75',tier:'g',name:'Tre quarti',how:'Metti da parte tre quarti del prezzo.',ok:(g,x)=>x.pct>=75},
+  {id:'meet',tier:'g',name:'Le linee si incontrano',how:'Raggiungi il prezzo con i tuoi soldi.',ok:(g,x)=>x.pct>=100},
+  {id:'done',tier:'p',name:'Missione compiuta',how:'Compra quello che volevi.',ok:g=>g.status==='bought'}
+];
+const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2.5h12V8A6 6 0 0 1 6 8z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 4.5H3.5V6a4 4 0 0 0 3.8 4M18 4.5h2.5V6a4 4 0 0 1-3.8 4"/><path fill="currentColor" d="M10.7 13.5h2.6V17h-2.6z"/><rect fill="currentColor" x="7" y="17" width="10" height="3.5" rx="1.2"/><path fill="#fff" opacity=".35" d="M8.3 4h1.8v4.3c0 .9.3 1.7.9 2.4l-1.1 1A5 5 0 0 1 8.3 8.3z"/></svg>';
+function stats(g){
+  const c=priceNow(g),from=g.createdT||Date.parse(g.created||'')||0;
+  /* record: un giorno con un prezzo più basso di tutti i giorni prima */
+  let record=false,min=Infinity;
+  for(const d of daily(g)){if(d.price<min){if(min<Infinity)record=true;min=d.price}}
+  /* settimane di fila (da lunedì a domenica) con almeno un controllo */
+  const wk=[...new Set(g.checks.map(x=>Math.floor((dayNum(x.date)+3)/7)))].sort((a,b)=>a-b);
+  let run=0,weeks=0;wk.forEach((w,i)=>{run=i&&w===wk[i-1]+1?run+1:1;weeks=Math.max(weeks,run)});
+  return {pct:c?total()/c.price*100:0,gifts:S.money.some(m=>m.type!=='out'&&(m.t||0)>=from),record,weeks};
+}
+function unlock(g){const x=stats(g),fresh=[];for(const t of TROPHIES)if(!g.tro[t.id]&&t.ok(g,x)){g.tro[t.id]=today();fresh.push(t.id)}return fresh}
+/* un errore cancellato subito non deve lasciare trofei: si ricontrollano quelli presi oggi */
+function revalidate(g){const x=stats(g),t=today();for(const tr of TROPHIES)if(g.tro[tr.id]===t&&!tr.ok(g,x))delete g.tro[tr.id]}
+const nTro=g=>TROPHIES.filter(t=>g.tro&&g.tro[t.id]).length;
+function renderTrophies(G){
+  $('troCount').textContent=`(${nTro(G)} su ${TROPHIES.length})`;
+  $('troMini').innerHTML=TROPHIES.map(t=>`<span class="cup t-${t.tier}${G.tro[t.id]?' on':''}">${CUP}</span>`).join('');
+  $('troList').innerHTML=TROPHIES.map(t=>{const d=G.tro[t.id];return `<li class="tro t-${t.tier} ${d?'on':'off'}"><span class="cup">${CUP}</span><div><b>${esc(t.name)}</b><small>${esc(t.how)}</small><small class="meta">${d?'✓ ':''}${TIERS[t.tier]} · ${d?'sbloccato il '+fdate(d):'da sbloccare'}</small></div></li>`}).join('');
+}
+function showTrophies(ids){
+  const ts=ids.map(id=>TROPHIES.find(t=>t.id===id)).filter(Boolean);if(!ts.length)return;
+  const el=$('tpop');
+  el.innerHTML=`<span class="tt">${ts.length>1?ts.length+' trofei sbloccati!':'Trofeo sbloccato!'}</span>`+ts.map(t=>`<span class="ti t-${t.tier}"><span class="cup">${CUP}</span><span>${esc(t.name)}<small>${TIERS[t.tier]}</small></span></span>`).join('');
+  el.classList.add('on');clearTimeout(showTrophies.h);showTrophies.h=setTimeout(()=>el.classList.remove('on'),6000);
+}
+$('tpop').addEventListener('click',()=>{$('tpop').classList.remove('on');const f=$('troFold');f.open=true;f.scrollIntoView({block:'start'})});
+
+/* ---- piccole feste: coriandoli e vibrazione ---- */
+function party(big){
+  try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(big?[70,50,70,50,220]:[40,60,40])}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('canvas.confetti').forEach(c=>c.remove());
+  const cv=document.createElement('canvas');cv.className='confetti';cv.setAttribute('aria-hidden','true');
+  (document.querySelector('dialog[open]')||document.body).appendChild(cv);
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const cols=['#338ced','#f47230','#00c2a8','#ffd23f','#ff5fa2','#b07cff'],ps=[];
+  for(let i=0;i<(big?160:90);i++){const L=i%2===0;ps.push({x:L?-10:W+10,y:H*.75,vx:(L?1:-1)*(3+Math.random()*8),vy:-(9+Math.random()*10),r:Math.random()*6,vr:(Math.random()-.5)*.4,w:6+Math.random()*7,h:3+Math.random()*5,c:cols[i%cols.length]})}
+  const t0=performance.now();let last=t0;
+  const step=t=>{
+    const dt=Math.min(3,(t-last)/16.7),k=(t-t0)/1000;last=t;
+    x.clearRect(0,0,W,H);
+    for(const p of ps){p.vy+=.32*dt;p.vx*=Math.pow(.99,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,Math.min(1,(3.2-k)/.8));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(k<3.2)requestAnimationFrame(step);else cv.remove();
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---- scommessa: prima di cercare, sceso, uguale o salito? ---- */
+const BET={down:'sceso',same:'uguale',up:'salito'};
+/* si scommette su un prezzo dei giorni prima, una volta al giorno, prima di guardare i prezzi */
+const canBet=G=>{const c=priceNow(G),t=today();return !!c&&c.date<t&&!G.bet&&!(G.betLast&&G.betLast.date===t)&&G.betSkip!==t};
+function renderBet(G){
+  const bb=$('betBox'),c=priceNow(G),t=today();
+  const last=G.betLast&&G.betLast.date===t?G.betLast:null;
+  const score=G.bets?`<p class="betscore">Scommesse vinte: <b>${G.betWins||0} su ${G.bets}</b>${(G.betRun||0)>1?` · ${G.betRun} di fila!`:''}</p>`:'';
+  let h='';
+  if(G.bet)h=`<p><b>Hai scommesso: ${BET[G.bet.pick]}.</b> Ora cerca il prezzo più basso e scrivilo qui sotto: vediamo se hai ragione!</p>${G.bet.locked?'':'<button type="button" class="btn ghost small" id="bBetUndo">Cambia scommessa</button>'}`;
+  else if(last)h=last.win?`<p><b>Oggi hai indovinato!</b> Il prezzo era ${BET[last.res]}.</p>`:`<p><b>Oggi non hai indovinato:</b> il prezzo era ${BET[last.res]}. Ti rifai la prossima volta!</p>`;
+  else if(G.betSkip===t)h='<p><b>Oggi niente scommessa:</b> hai guardato i prezzi prima di scommettere. La prossima volta scommetti prima di cercare!</p>';
+  else if(canBet(G))h=`<p><b>Prima di cercare, scommetti!</b> L'ultima volta (${fdate(c.date)}) costava <b>${eur(c.price)}</b>. Secondo te oggi è…</p><div class="betbtns"><button type="button" data-bet="down">Sceso ↓</button><button type="button" data-bet="same">Uguale =</button><button type="button" data-bet="up">Salito ↑</button></div>`;
+  bb.innerHTML=h?h+score:'';
+  bb.classList.toggle('hide',!h);
+}
+
 /* ---- interfaccia ---- */
 let editing=false,pendingLink='';
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),5000)};
@@ -399,9 +524,17 @@ const chip=(name,url,del)=>{const u=safe(url);return u?`<span class="chip"><a hr
 function render(){
   const have=total(),G=cur();
   if(G)S.cur=G.id;
+  /* trofei nuovi e linee che si incontrano */
+  let fresh=[],meetNow=false;
+  if(G){
+    fresh=unlock(G);
+    const c0=priceNow(G),met=!!c0&&have>=c0.price;
+    if(G.met!==undefined&&met&&!G.met)meetNow=true;
+    G.met=met;
+  }
   $('tot').textContent=eur(have);
   $('tabs').innerHTML=active().map(g=>`<button role="tab" type="button" aria-selected="${g===G}" class="${g===G?'on':''}" data-tab="${g.id}">${esc(g.name)}</button>`).join('')+'<button class="new" id="bNew" type="button">+ Nuovo obiettivo</button>';
-  for(const id of['goalBox','searchCard','chartCard'])$(id).classList.toggle('hide',!G);
+  for(const id of['goalBox','searchCard','chartCard','troFold'])$(id).classList.toggle('hide',!G);
   $('noGoal').classList.toggle('hide',!!G);
   if(G){
     const c=priceNow(G);
@@ -443,16 +576,19 @@ function render(){
     $('checkList').innerHTML=cs.length?cs.map(x=>{const lk=safe(x.link);const name=x.shop||'Prezzo controllato';return `<li><div class="main">${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">${esc(name)}</a>`:esc(name)} <span class="tag">${esc(x.kind)}</span><small>${fdate(x.date)}</small></div><span class="amt">${eur(x.price)}</span><button class="btn x" type="button" data-dc="${x.id}" aria-label="Elimina">×</button></li>`}).join(''):'<li class="empty">Ancora nessun prezzo: controllalo e scrivilo in "2. Scrivi il prezzo più basso".</li>';
     const low=G.checks.reduce((b,x)=>!b||x.price<b.price?x:b,null);
     $('lowest').textContent=G.checks.length>1&&low?`Il prezzo più basso che hai visto: ${eur(low.price)}${low.shop?' da '+low.shop:''} il ${fdate(low.date)}.`:'';
+    renderBet(G);renderTrophies(G);
   }
   const ms=[...S.money].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.t-a.t);
   $('monCount').textContent=ms.length?`(${ms.length})`:'';
   $('moneyList').innerHTML=ms.length?ms.map(m=>`<li><div class="main">${esc(m.who||(m.type==='out'?'Spesa':'Regalo'))}<small>${fdate(m.date)}</small></div><span class="amt ${m.type==='out'?'minus':'plus'}">${m.type==='out'?'−':'+'}${eur(m.amt)}</span><button class="btn x" type="button" data-dm="${m.id}" aria-label="Elimina">×</button></li>`).join(''):'<li class="empty">Ancora niente: premi "Ho ricevuto soldi" quando ricevi un regalo!</li>';
   const ar=S.goals.filter(g=>g.status!=='active').sort((a,b)=>(b.closed||'').localeCompare(a.closed||''));
   $('arcCount').textContent=ar.length?`(${ar.length})`:'';
-  $('archList').innerHTML=ar.length?ar.map(g=>`<li><div class="main">${esc(g.name)} ${g.status==='bought'?'<span class="tag g">Comprato</span>':'<span class="tag r">Non comprato</span>'}<small>${g.status==='bought'?'il '+fdate(g.closed):'ci hai rinunciato il '+fdate(g.closed)} · ${g.checks.length} ${g.checks.length===1?'prezzo controllato':'prezzi controllati'}</small></div>${g.status==='bought'?`<span class="amt">${eur(g.paid)}</span>`:''}${g.status==='dropped'?`<button class="btn ghost" type="button" data-reopen="${g.id}">Riprova</button>`:''}<button class="btn x" type="button" data-dg="${g.id}" aria-label="Elimina dall'archivio">×</button></li>`).join(''):'<li class="empty">Ancora nessuna missione finita.</li>';
+  $('archList').innerHTML=ar.length?ar.map(g=>`<li><div class="main">${esc(g.name)} ${g.status==='bought'?'<span class="tag g">Comprato</span>':'<span class="tag r">Non comprato</span>'}<small>${g.status==='bought'?'il '+fdate(g.closed):'ci hai rinunciato il '+fdate(g.closed)} · ${g.checks.length} ${g.checks.length===1?'prezzo controllato':'prezzi controllati'} · ${nTro(g)} ${nTro(g)===1?'trofeo':'trofei'}</small></div>${g.status==='bought'?`<span class="amt">${eur(g.paid)}</span>`:''}${g.status==='dropped'?`<button class="btn ghost" type="button" data-reopen="${g.id}">Riprova</button>`:''}<button class="btn x" type="button" data-dg="${g.id}" aria-label="Elimina dall'archivio">×</button></li>`).join(''):'<li class="empty">Ancora nessuna missione finita.</li>';
   renderSales();
   drawChart();
   save();
+  if(fresh.length)showTrophies(fresh);
+  if(fresh.length||meetNow)party(meetNow||fresh.includes('meet'));
 }
 
 /* ---- il grafico delle due linee ---- */
@@ -590,18 +726,29 @@ $('fCheck').addEventListener('submit',e=>{
   const before=priceNow(G),have=total();
   const c={id:uid(),t:Date.now(),date:today(),price:Math.round(price*100)/100,shop:$('cShop').value.trim(),kind:$('cKind').value,link:pendingLink};
   G.checks.push(c);pendingLink='';
+  let betMsg='';
+  if(G.bet){
+    const res=c.price<G.bet.ref?'down':c.price>G.bet.ref?'up':'same',win=res===G.bet.pick;
+    G.bets=(G.bets||0)+1;
+    if(win){G.betWins=(G.betWins||0)+1;G.betRun=(G.betRun||0)+1;G.betBest=Math.max(G.betBest||0,G.betRun)}else G.betRun=0;
+    G.betLast={date:today(),pick:G.bet.pick,res,win};delete G.bet;
+    betMsg=win?'Hai indovinato! ':'Scommessa persa. ';
+  }
   const now=priceNow(G);let msg;
-  if(!before)msg=`Linea arancione partita: ${G.name} costa ${eur(now.price)}.`;
+  if(!before)msg=`Linea arancione partita: ${G.name} costa ${eur(now.price)}. Dalla prossima volta potrai scommettere sul prezzo!`;
   else if(now.price<before.price)msg=`Il prezzo è sceso di ${eur(before.price-now.price)}! Le linee si avvicinano.`;
   else if(now.price>before.price)msg=`Il prezzo è salito di ${eur(now.price-before.price)}. Ricontrolla nei prossimi giorni!`;
   else msg=now.id===c.id?'Stesso prezzo dell\'ultima volta.':`Salvato. Oggi il prezzo più basso resta ${eur(now.price)}.`;
   if(have>=now.price)msg='Le linee si sono incontrate: hai abbastanza soldi!';
+  msg=betMsg+msg;
   $('fCheck').reset();$('linkHint').classList.add('hide');$('pinFromShare').classList.add('hide');
   render();toast(msg);
   $('chartCard').scrollIntoView({block:'start'});
 });
 function incoming(u){
   const G=cur();if(!G||!u)return;
+  if(G.bet)G.bet.locked=true;else if(canBet(G))G.betSkip=today();
+  render();
   const k=kindOf(u),shop=shopFrom(u),h=$('linkHint');
   $('pinFromShare').classList.add('hide');h.classList.add('hide');
   if(k==='search'||k==='compare'){
@@ -671,8 +818,10 @@ $('fBuy').addEventListener('submit',e=>{
   e.preventDefault();
   const G=cur(),p=parseFloat($('bPrice').value);if(!G||!(p>=0))return;
   G.status='bought';G.paid=p;G.closed=today();
+  const fresh=unlock(G);
   if(p>0)S.money.push({id:uid(),t:Date.now(),amt:p,who:'Comprato: '+G.name,date:today(),type:'out'});
   close('dBuy');render();toast(`Missione compiuta! ${G.name} è nell'archivio.`);
+  showTrophies(fresh);party(true);
 });
 $('bDrop').addEventListener('click',()=>{const G=cur();if(!G)return;G.status='dropped';G.closed=today();render();toast(`Missione ${G.name} spostata nell'archivio.`)});
 
@@ -682,11 +831,21 @@ document.addEventListener('click',e=>{
   if(d.close){close(d.close);return}
   if(b.id==='bNew'){$('fNew').reset();open('dNew')}
   if(d.tab){S.cur=d.tab;editing=false;render()}
-  if(d.dm){S.money=S.money.filter(m=>m.id!==d.dm);render()}
-  if(d.dc&&G){G.checks=G.checks.filter(x=>x.id!==d.dc);render()}
+  if(d.dm){S.money=S.money.filter(m=>m.id!==d.dm);active().forEach(g=>revalidate(g));render()}
+  if(d.dc&&G){G.checks=G.checks.filter(x=>x.id!==d.dc);revalidate(G);render()}
+  if(d.bet&&G){const c=priceNow(G);if(c){G.bet={pick:d.bet,ref:c.price,date:today()};render();toast('Scommessa fatta! Ora cerca il prezzo più basso.')}}
+  if(b.id==='bBetUndo'&&G){delete G.bet;render()}
   if(d.del&&G){const[k,id]=d.del.split(':');if(k==='p')G.pins=G.pins.filter(x=>x.id!==id);else S.sites=S.sites.filter(x=>x.id!==id);render()}
   if(d.reopen){const g=S.goals.find(x=>x.id===d.reopen);if(g){g.status='active';delete g.closed;S.cur=g.id;render()}}
   if(d.dg){S.goals=S.goals.filter(x=>x.id!==d.dg);render()}
+});
+
+/* aprire un sito di ricerca chiude la scommessa: dopo aver visto i prezzi non si può più cambiare */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('a.go,.chip a'))return;
+  const G=cur();if(!G)return;
+  if(G.bet){if(!G.bet.locked){G.bet.locked=true;render()}}
+  else if(canBet(G)){G.betSkip=today();render()}
 });
 
 /* ---- copia di sicurezza ---- */
