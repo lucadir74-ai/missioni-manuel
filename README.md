@@ -9,7 +9,8 @@ Una sola schermata, due pulsanti:
 - **Controlla il prezzo**: due pulsanti, *Nuovo* (Trovaprezzi, che confronta tanti negozi) e *Usato* (Subito). Poi si scrive il prezzo più basso trovato, spedizione compresa. Se è sceso, il traguardo si avvicina.
 - **I tuoi soldi**: l'elenco dei soldi ricevuti e spesi. La × cancella una riga sbagliata.
 - **Coriandoli** a metà strada e quando i soldi bastano.
-- **Cambia obiettivo**: quando la missione è finita (comprato o rinuncia) si passa alla prossima. Le missioni finite restano in un elenco.
+- **Più missioni**: la PS5 è la prima, ma con «+ Nuova» se ne aggiungono altre. In alto si passa da una all'altra con un tocco. Ogni missione ha il suo salvadanaio.
+- **Chiudi questa missione**: comprato o rinuncia. I soldi rimasti passano alla missione successiva. Le missioni finite restano in un elenco.
 
 Il prezzo vale per il giorno in cui è stato controllato: se ha più di 7 giorni, compare l'avviso di ricontrollarlo.
 

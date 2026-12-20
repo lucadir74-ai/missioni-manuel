@@ -41,6 +41,10 @@ header h1{font-size:clamp(30px,8vw,42px);font-weight:800}
 .btn.alt{background:var(--acc);color:#04221d}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.win{margin-top:14px;background:#5ff3d9;color:#04221d;font-size:19px;min-height:54px;padding:0 28px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}
+.tab{min-height:40px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600;border:1px solid rgba(255,255,255,.25)}
+.tab[aria-pressed="true"]{background:#fff;color:#06183f;border-color:#fff}
+.tab.add{background:transparent;border-style:dashed}
 .start{text-align:left;margin-top:8px}
 .start h1{text-align:center}
 .start label{color:#cfe0ff}
@@ -89,6 +93,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <header>
   <div class="wrap">
     <p class="kicker">Le missioni di Manuel</p>
+    <nav class="tabs" id="tabs" aria-label="Le tue missioni"></nav>
     <div id="goalBox">
       <h1 id="goalName"></h1>
       <p class="lead" id="lead"></p>
@@ -103,6 +108,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
       <h1>Nuova missione</h1>
       <label for="sName">Cosa vuoi comprare?</label>
       <div class="row"><input id="sName" maxlength="40" required placeholder="es. Bici, Cuffie"><button class="btn" type="submit">Inizia</button></div>
+      <div class="row"><button class="link hide" id="sCancel" type="button" style="color:#cfe0ff">Annulla</button></div>
     </form>
   </div>
 </header>
@@ -112,8 +118,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
   <button class="btn big" id="aMoney" type="button">+ Ho ricevuto soldi</button>
   <button class="btn big alt" id="aPrice" type="button">Controlla il prezzo</button>
 
-  <section class="card">
-    <h2>I tuoi soldi</h2>
+  <section class="card" id="moneyCard">
+    <h2 id="moneyTitle">I tuoi soldi</h2>
     <ul class="list" id="moneyList"></ul>
   </section>
 
@@ -122,13 +128,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
     <ul class="list" id="doneList"></ul>
   </section>
 
-  <p class="links"><button class="link" id="aChange" type="button">Cambia obiettivo</button><span id="aSep" aria-hidden="true"> · </span><button class="link" id="aBackup" type="button">Copia di sicurezza</button></p>
+  <p class="links"><button class="link" id="aChange" type="button">Chiudi questa missione</button><span id="aSep" aria-hidden="true"> · </span><button class="link" id="aBackup" type="button">Copia di sicurezza</button></p>
 </main>
 <footer>Un regalo per Manuel</footer>
 
 <dialog id="dMoney">
   <form id="fMoney" method="dialog">
     <h2>Ho ricevuto soldi</h2>
+    <p class="small" id="mFor"></p>
     <label for="mAmt">Quanto? (€)</label>
     <input id="mAmt" type="number" inputmode="decimal" step="0.01" min="0.01" required>
     <label for="mWho">Da chi?</label>
@@ -158,7 +165,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
     <label class="check"><input type="radio" name="how" value="bought"> Acquisto fatto</label>
     <div id="paidBox"><label for="chPaid">Quanto hai speso? (€)</label><input id="chPaid" type="number" inputmode="decimal" step="0.01" min="0"></div>
     <label class="check"><input type="radio" name="how" value="dropped"> Ci ho rinunciato</label>
-    <label for="chNext">Prossimo obiettivo (puoi scriverlo anche dopo)</label>
+    <p class="small hide" id="chLeft"></p>
+    <label for="chNext">Nuova missione (se vuoi)</label>
     <input id="chNext" maxlength="40" placeholder="es. Bici">
     <div class="row"><button class="btn" type="submit">Conferma</button><button class="btn ghost" type="button" data-close="dChange">Annulla</button></div>
   </form>
@@ -205,17 +213,27 @@ function migrate(){
   if(!Array.isArray(S.money))S.money=[];
   if(!Array.isArray(S.goals))S.goals=[];
   for(const g of S.goals){if(!Array.isArray(g.checks))g.checks=fromOffers(g.offers);delete g.offers;delete g.pick}
-  /* una missione alla volta */
   const act=S.goals.filter(g=>g.status==='active'),keep=act.find(g=>g.id===S.cur)||act[0];
-  for(const g of act)if(g!==keep){g.status='dropped';g.closed=today()}
   S.cur=keep?keep.id:null;
+  /* ogni missione ha il suo salvadanaio: i soldi senza missione vanno a quella aperta */
+  const home=keep||S.goals[S.goals.length-1];
+  for(const m of S.money)if(!m.g&&home)m.g=home.id;
 }
 migrate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---- calcoli ---- */
 const cur=()=>S.goals.find(g=>g.id===S.cur&&g.status==='active')||null;
-const total=()=>r2(S.money.reduce((t,m)=>t+(m.type==='out'?-m.amt:m.amt),0));
+const totalOf=id=>r2(S.money.reduce((t,m)=>m.g===id?t+(m.type==='out'?-m.amt:m.amt):t,0));
+const total=()=>{const G=cur();return G?totalOf(G.id):0};
+let adding=false;
+/* passa i soldi rimasti da una missione chiusa a un'altra */
+function carry(from,to){
+  const left=totalOf(from.id);from.carry=false;if(!(left>0))return 0;
+  S.money.push({id:uid(),t:Date.now(),amt:left,who:'Passati a '+to.name,date:today(),type:'out',g:from.id});
+  S.money.push({id:uid(),t:Date.now()+1,amt:left,who:'Rimasti da '+from.name,date:today(),type:'in',g:to.id});
+  return left;
+}
 /* il traguardo: il prezzo più basso scritto nell'ultimo giorno in cui è stato controllato */
 const priceNow=g=>{let p=null;for(const c of g.checks)if(!p||c.date>p.date||(c.date===p.date&&c.price<=p.price))p=c;return p};
 const pctOf=(have,price)=>price>0?have/price*100:0;
@@ -227,11 +245,18 @@ const close=id=>{const d=$(id);try{d.close()}catch(e){d.removeAttribute('open')}
 
 function render(){
   const G=cur(),have=total(),c=G&&priceNow(G);
-  $('goalBox').classList.toggle('hide',!G);
-  $('fStart').classList.toggle('hide',!!G);
+  const act=S.goals.filter(g=>g.status==='active'),form=!G||adding;
+  $('tabs').classList.toggle('hide',!act.length);
+  $('tabs').innerHTML=act.map(g=>`<button class="tab" type="button" data-goal="${g.id}" aria-pressed="${g===G&&!adding}">${esc(g.name)}</button>`).join('')+`<button class="tab add" type="button" data-goal="+" aria-pressed="${adding}">+ Nuova</button>`;
+  $('goalBox').classList.toggle('hide',form);
+  $('fStart').classList.toggle('hide',!form);
+  $('sCancel').classList.toggle('hide',!G);
+  $('aMoney').classList.toggle('hide',!G);
+  $('moneyCard').classList.toggle('hide',!G);
   $('aPrice').classList.toggle('hide',!G);
   $('aChange').classList.toggle('hide',!G);
   $('aSep').classList.toggle('hide',!G);
+  if(G)$('moneyTitle').textContent='I tuoi soldi per '+G.name;
   if(G){
     const reached=!!c&&have>=c.price,huge=$('huge');
     $('goalName').textContent=G.name;
@@ -253,7 +278,7 @@ function render(){
     $('old').classList.toggle('hide',!(age>7));
     $('old').textContent=`Prezzo di ${age} giorni fa: ricontrollalo!`;
   }
-  const ms=[...S.money].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
+  const ms=S.money.filter(m=>G&&m.g===G.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
   $('moneyList').innerHTML=ms.length?ms.map(m=>{const who=m.who||(m.type==='out'?'Spesa':'Regalo');return `<li><div class="main">${esc(who)}<small>${fdate(m.date)}</small></div><span class="amt ${m.type==='out'?'minus':'plus'}">${m.type==='out'?'−':'+'}${eur(m.amt)}</span><button class="x" type="button" data-dm="${m.id}" aria-label="Cancella ${esc(who)}">×</button></li>`}).join(''):'<li class="empty">Ancora niente: premi «Ho ricevuto soldi» quando ricevi un regalo!</li>';
   const done=S.goals.filter(g=>g.status!=='active').sort((a,b)=>(b.closed||'').localeCompare(a.closed||''));
   $('doneCard').classList.toggle('hide',!done.length);
@@ -289,13 +314,13 @@ function milestone(a,b,G){
 }
 
 /* ---- soldi ---- */
-$('aMoney').addEventListener('click',()=>{$('fMoney').reset();$('mMsg').classList.add('hide');open('dMoney')});
+$('aMoney').addEventListener('click',()=>{const G=cur();if(!G)return;$('mFor').textContent='Vanno nel salvadanaio di: '+G.name;$('fMoney').reset();$('mMsg').classList.add('hide');open('dMoney')});
 $('fMoney').addEventListener('submit',e=>{
   e.preventDefault();
   const amt=r2(parseFloat($('mAmt').value));if(!(amt>0))return;
   const out=$('mOut').checked,G=cur(),c=G&&priceNow(G),before=total();
   if(out&&amt>before){$('mMsg').textContent=`Nel salvadanaio hai ${eur(Math.max(0,before))}: non puoi togliere ${eur(amt)}.`;$('mMsg').classList.remove('hide');return}
-  S.money.push({id:uid(),t:Date.now(),amt,who:$('mWho').value.trim(),date:today(),type:out?'out':'in'});
+  S.money.push({id:uid(),t:Date.now(),amt,who:$('mWho').value.trim(),date:today(),type:out?'out':'in',g:G.id});
   close('dMoney');render();
   const after=total();
   if(out){toast(`Tolti ${eur(amt)}: ora hai ${eur(after)}.`);return}
@@ -333,6 +358,9 @@ function openChange(h){
   const G=cur();if(!G)return;const c=priceNow(G);
   $('fChange').reset();$('chName').textContent=G.name;
   $('fChange').elements.how.value=h;$('chPaid').value=c?c.price:'';
+  const others=S.goals.filter(g=>g.status==='active'&&g!==G),left=totalOf(G.id);
+  $('chLeft').classList.toggle('hide',!(left>0));
+  $('chLeft').textContent=`I soldi che restano (${eur(left)}, meno quello che spendi) passano alla prossima missione${others.length?': '+others[0].name:''}.`;
   syncHow();open('dChange');
 }
 $('fChange').addEventListener('change',syncHow);
@@ -343,21 +371,35 @@ $('fChange').addEventListener('submit',e=>{
   const G=cur();if(!G)return;
   const h=how(),next=$('chNext').value.trim();if(!h)return;
   G.status=h;G.closed=today();
-  if(h==='bought'){const p=r2(parseFloat($('chPaid').value)||0);G.paid=p;const out=Math.min(p,total());if(out>0)S.money.push({id:uid(),t:Date.now(),amt:out,who:'Comprato: '+G.name,date:today(),type:'out'})}
-  if(next){const g=newGoal(next);S.goals.push(g);S.cur=g.id}else S.cur=null;
+  if(h==='bought'){const p=r2(parseFloat($('chPaid').value)||0);G.paid=p;const out=Math.min(p,totalOf(G.id));if(out>0)S.money.push({id:uid(),t:Date.now(),amt:out,who:'Comprato: '+G.name,date:today(),type:'out',g:G.id})}
+  let to=null;
+  if(next){to=newGoal(next);S.goals.push(to)}
+  else to=S.goals.find(g=>g.status==='active')||null;
+  S.cur=to?to.id:null;
+  let moved=0;
+  if(to)moved=carry(G,to);else if(totalOf(G.id)>0)G.carry=true;
   close('dChange');render();
-  if(h==='bought'){party(true);toast(`Missione compiuta! Buon divertimento con ${G.name}!`)}
-  else toast(next?`Nuova missione: ${next}!`:'Missione chiusa. Scrivi la prossima quando vuoi!');
+  const extra=moved?` I ${eur(moved)} rimasti sono passati a ${to.name}.`:'';
+  if(h==='bought'){party(true);toast(`Missione compiuta! Buon divertimento con ${G.name}!`+extra)}
+  else toast((to?`Ora sei sulla missione ${to.name}.`:'Missione chiusa. Scrivi la prossima quando vuoi!')+extra);
 });
+$('sCancel').addEventListener('click',()=>{adding=false;$('fStart').reset();render()});
 $('fStart').addEventListener('submit',e=>{
   e.preventDefault();
   const n=$('sName').value.trim();if(!n)return;
-  const g=newGoal(n);S.goals.push(g);S.cur=g.id;$('fStart').reset();render();toast(`Nuova missione: ${n}!`);
+  const g=newGoal(n);S.goals.push(g);S.cur=g.id;adding=false;
+  let moved=0;for(const o of S.goals)if(o.carry)moved+=carry(o,g);
+  $('fStart').reset();render();toast(`Nuova missione: ${n}!`+(moved?` Ci sono già ${eur(moved)} dalla missione di prima.`:''));
 });
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.close){close(b.dataset.close);return}
+  if(b.dataset.goal){
+    if(b.dataset.goal==='+'){adding=true;render();$('sName').focus()}
+    else{adding=false;S.cur=b.dataset.goal;render()}
+    return;
+  }
   if(b.dataset.dm){
     const m=S.money.find(x=>x.id===b.dataset.dm);if(!m)return;
     if(confirm(`Cancellare «${m.who||(m.type==='out'?'Spesa':'Regalo')}» (${m.type==='out'?'−':'+'}${eur(m.amt)})?`)){S.money=S.money.filter(x=>x!==m);render()}
