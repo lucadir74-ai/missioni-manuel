@@ -1,4 +1,4 @@
-# Le missioni di Manuel
+# Obiettivo sbloccato
 
 Un salvadanaio digitale per mettere da parte i soldi e raggiungere un obiettivo (il primo: la PS5).
 

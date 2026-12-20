@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le missioni di Manuel</title>
+<title>Obiettivo sbloccato</title>
+<meta name="apple-mobile-web-app-title" content="Obiettivo">
 <meta name="description" content="Il salvadanaio di Manuel: quanto manca alla missione, e il traguardo che si avvicina quando il prezzo scende.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -96,7 +97,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <body>
 <header>
   <div class="wrap">
-    <p class="kicker">Le missioni di Manuel</p>
+    <p class="kicker">🏆 Obiettivo sbloccato</p>
     <nav class="tabs" id="tabs" aria-label="Le tue missioni"></nav>
     <div id="goalBox">
       <h1 id="goalName"></h1>
@@ -394,7 +395,7 @@ $('fChange').addEventListener('submit',e=>{
   if(to)moved=carry(G,to);else if(totalOf(G.id)>0)G.carry=true;
   close('dChange');render();
   const extra=moved?` I ${eur(moved)} rimasti sono passati a ${to.name}.`:'';
-  if(h==='bought'){party(true);toast(`Missione compiuta! Buon divertimento con ${G.name}!`+extra)}
+  if(h==='bought'){party(true);toast(`🏆 Obiettivo sbloccato: ${G.name}! Buon divertimento!`+extra)}
   else toast((to?`Ora sei sulla missione ${to.name}.`:'Missione chiusa. Scrivi la prossima quando vuoi!')+extra);
 });
 $('sCancel').addEventListener('click',()=>{adding=false;$('fStart').reset();render()});

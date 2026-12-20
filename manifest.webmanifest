@@ -1,6 +1,6 @@
 {
-  "name": "Le missioni di Manuel",
-  "short_name": "Missioni",
+  "name": "Obiettivo sbloccato",
+  "short_name": "Obiettivo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
