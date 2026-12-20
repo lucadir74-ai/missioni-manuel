@@ -5,7 +5,7 @@ Un salvadanaio digitale per mettere da parte i soldi e raggiungere un obiettivo 
 Una sola schermata, due pulsanti:
 
 - In alto, in grande: **quanto ti manca**, con la barra e "Hai … · Costa …".
-- **+ Ho ricevuto soldi**: si scrive quanto e da chi (es. Nonna, Natale). Si possono segnare anche i soldi spesi.
+- **+ Ho ricevuto soldi**: si scrive quanto e da chi (es. Nonna, Natale). Nella finestra ci sono due tasti: «+ Ho ricevuto» e «− Ho speso», per togliere i soldi spesi.
 - **Controlla il prezzo**: due pulsanti, *Nuovo* (Trovaprezzi, che confronta tanti negozi) e *Usato* (Subito). Poi si scrive il prezzo più basso trovato, spedizione compresa. Se è sceso, il traguardo si avvicina.
 - **I tuoi soldi**: l'elenco dei soldi ricevuti e spesi. La × cancella una riga sbagliata.
 - **Coriandoli** a metà strada e quando i soldi bastano.

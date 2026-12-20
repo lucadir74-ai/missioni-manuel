@@ -80,6 +80,10 @@ dialog h2{font-size:23px;font-weight:800;margin-bottom:4px}
 .go.used{background:#5a2aa0}
 .go::after{content:"↗";opacity:.8}
 .small{font-size:14px;color:var(--mut);margin:8px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.seg button{min-height:54px;padding:0 6px;white-space:nowrap;font-size:17px;font-weight:800;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.seg button[aria-pressed="true"].in{background:light-dark(#08805a,#2bb57c);border-color:transparent;color:#fff}
+.seg button[aria-pressed="true"].out{background:var(--warn);border-color:transparent;color:#fff}
 .check{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;margin:16px 0 0}
 .check input{width:24px;height:24px;min-height:24px;margin:0;accent-color:var(--blue)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));background:#06183f;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;width:max-content;max-width:min(92vw,480px);box-shadow:0 8px 30px rgba(0,0,0,.35);transition:transform .3s;z-index:10}
@@ -134,15 +138,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 
 <dialog id="dMoney">
   <form id="fMoney" method="dialog">
-    <h2>Ho ricevuto soldi</h2>
+    <h2 id="mTitle">Ho ricevuto soldi</h2>
     <p class="small" id="mFor"></p>
+    <div class="seg"><button class="in" type="button" data-kind="in" aria-pressed="true">+ Ho ricevuto</button><button class="out" type="button" data-kind="out" aria-pressed="false">− Ho speso</button></div>
     <label for="mAmt">Quanto? (€)</label>
     <input id="mAmt" type="number" inputmode="decimal" step="0.01" min="0.01" required>
-    <label for="mWho">Da chi?</label>
+    <label for="mWho" id="mWhoL">Da chi?</label>
     <input id="mWho" maxlength="60" placeholder="es. Nonna, Natale">
-    <label class="check"><input id="mOut" type="checkbox"> Sono soldi spesi (da togliere)</label>
     <p class="small hide" id="mMsg" role="alert"></p>
-    <div class="row"><button class="btn" type="submit">Aggiungi</button><button class="btn ghost" type="button" data-close="dMoney">Annulla</button></div>
+    <div class="row"><button class="btn" type="submit" id="mOk">Aggiungi</button><button class="btn ghost" type="button" data-close="dMoney">Annulla</button></div>
   </form>
 </dialog>
 
@@ -314,11 +318,21 @@ function milestone(a,b,G){
 }
 
 /* ---- soldi ---- */
-$('aMoney').addEventListener('click',()=>{const G=cur();if(!G)return;$('mFor').textContent='Vanno nel salvadanaio di: '+G.name;$('fMoney').reset();$('mMsg').classList.add('hide');open('dMoney')});
+$('aMoney').addEventListener('click',()=>{const G=cur();if(!G)return;$('mFor').textContent='Salvadanaio di: '+G.name;$('fMoney').reset();setKind(false);open('dMoney')});
+let spend=false;
+function setKind(o){
+  spend=o;$('mMsg').classList.add('hide');
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.kind==='out')===o)));
+  $('mTitle').textContent=o?'Ho speso soldi':'Ho ricevuto soldi';
+  $('mWhoL').textContent=o?'Per cosa?':'Da chi?';
+  $('mWho').placeholder=o?'es. Gioco, Panino':'es. Nonna, Natale';
+  $('mOk').textContent=o?'Togli':'Aggiungi';
+}
+document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.kind==='out')));
 $('fMoney').addEventListener('submit',e=>{
   e.preventDefault();
   const amt=r2(parseFloat($('mAmt').value));if(!(amt>0))return;
-  const out=$('mOut').checked,G=cur(),c=G&&priceNow(G),before=total();
+  const out=spend,G=cur(),c=G&&priceNow(G),before=total();
   if(out&&amt>before){$('mMsg').textContent=`Nel salvadanaio hai ${eur(Math.max(0,before))}: non puoi togliere ${eur(amt)}.`;$('mMsg').classList.remove('hide');return}
   S.money.push({id:uid(),t:Date.now(),amt,who:$('mWho').value.trim(),date:today(),type:out?'out':'in',g:G.id});
   close('dMoney');render();
