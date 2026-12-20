@@ -27,6 +27,7 @@ label{display:block;font-size:15px;color:var(--mut);margin:14px 0 4px}
 .hide{display:none!important}
 
 header{background:radial-gradient(circle at 85% 0%,#1f6fff 0,transparent 55%),linear-gradient(160deg,#0a3ea8,#06183f 70%);color:#fff;padding:18px 0 26px;text-align:center}
+.player{display:inline-block;margin:0 0 8px;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-weight:800;font-size:16px}
 .kicker{margin:0 0 4px;opacity:.8;font-size:15px}
 header h1{font-size:clamp(30px,8vw,42px);font-weight:800}
 .lead{margin:14px 0 0;font-size:19px;opacity:.9}
@@ -97,6 +98,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <body>
 <header>
   <div class="wrap">
+    <p class="player" id="player">🎮 Manuel · Livello 1</p>
     <p class="kicker">🏆 Obiettivo sbloccato</p>
     <nav class="tabs" id="tabs" aria-label="Le tue missioni"></nav>
     <div id="goalBox">
@@ -232,6 +234,8 @@ const cur=()=>S.goals.find(g=>g.id===S.cur&&g.status==='active')||null;
 const totalOf=id=>r2(S.money.reduce((t,m)=>m.g===id?t+(m.type==='out'?-m.amt:m.amt):t,0));
 const total=()=>{const G=cur();return G?totalOf(G.id):0};
 let adding=false;
+/* il livello sale di uno per ogni obiettivo comprato */
+const level=()=>1+S.goals.filter(g=>g.status==='bought').length;
 /* passa i soldi rimasti da una missione chiusa a un'altra */
 function carry(from,to){
   const left=totalOf(from.id);from.carry=false;if(!(left>0))return 0;
@@ -250,6 +254,7 @@ const close=id=>{const d=$(id);try{d.close()}catch(e){d.removeAttribute('open')}
 
 function render(){
   const G=cur(),have=total(),c=G&&priceNow(G);
+  $('player').textContent=`🎮 Manuel · Livello ${level()}`;
   const act=S.goals.filter(g=>g.status==='active'),form=!G||adding;
   $('tabs').classList.toggle('hide',!act.length);
   $('tabs').innerHTML=act.map(g=>`<button class="tab" type="button" data-goal="${g.id}" aria-pressed="${g===G&&!adding}">${esc(g.name)}</button>`).join('')+`<button class="tab add" type="button" data-goal="+" aria-pressed="${adding}">+ Nuova</button>`;
@@ -395,7 +400,7 @@ $('fChange').addEventListener('submit',e=>{
   if(to)moved=carry(G,to);else if(totalOf(G.id)>0)G.carry=true;
   close('dChange');render();
   const extra=moved?` I ${eur(moved)} rimasti sono passati a ${to.name}.`:'';
-  if(h==='bought'){party(true);toast(`🏆 Obiettivo sbloccato: ${G.name}! Buon divertimento!`+extra)}
+  if(h==='bought'){party(true);toast(`🏆 Obiettivo sbloccato: ${G.name}! Sali al livello ${level()}!`+extra)}
   else toast((to?`Ora sei sulla missione ${to.name}.`:'Missione chiusa. Scrivi la prossima quando vuoi!')+extra);
 });
 $('sCancel').addEventListener('click',()=>{adding=false;$('fStart').reset();render()});
