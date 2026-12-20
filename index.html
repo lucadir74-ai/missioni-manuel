@@ -243,8 +243,8 @@ function carry(from,to){
   S.money.push({id:uid(),t:Date.now()+1,amt:left,who:'Rimasti da '+from.name,date:today(),type:'in',g:to.id});
   return left;
 }
-/* il traguardo: il prezzo più basso scritto nell'ultimo giorno in cui è stato controllato */
-const priceNow=g=>{let p=null;for(const c of g.checks)if(!p||c.date>p.date||(c.date===p.date&&c.price<=p.price))p=c;return p};
+/* il traguardo: l'ultimo prezzo scritto */
+const priceNow=g=>{let p=null;for(const c of g.checks)if(!p||c.date>p.date||(c.date===p.date&&(c.t||0)>=(p.t||0)))p=c;return p};
 const pctOf=(have,price)=>price>0?have/price*100:0;
 
 /* ---- interfaccia ---- */
@@ -367,7 +367,7 @@ $('fPrice').addEventListener('submit',e=>{
   if(!before)msg=now.price>have?`Ora sai quanto ti manca: ${eur(now.price-have)}.`:'';
   else if(now.price<before.price)msg=`Il prezzo è sceso: il traguardo si è avvicinato di ${eur(before.price-now.price)}!`;
   else if(now.price>before.price)msg=`Il prezzo è salito di ${eur(now.price-before.price)}: il traguardo si è allontanato.`;
-  else msg=now===c?'Stesso prezzo di prima.':`Tengo il prezzo più basso di oggi: ${eur(now.price)}.`;
+  else msg='Stesso prezzo di prima.';
   toast(milestone(before?pctOf(have,before.price):0,pctOf(have,now.price),G)||msg);
 });
 
